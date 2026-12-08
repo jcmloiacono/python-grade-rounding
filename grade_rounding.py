@@ -1,51 +1,32 @@
-#!/bin/python3
+"""Round grades according to the rules of the Grading Students exercise."""
 
-import math
-import os
-import random
-import re
-import sys
-
-#
-# Complete the 'gradingStudents' function below.
-#
-# The function is expected to return an INTEGER_ARRAY.
-# The function accepts INTEGER_ARRAY grades as parameter.
-#
-
-# forma compacta return [ i if (i < 38 or i % 5 < 3) else (i + (5 - i%5)) for i in grades]
+import argparse
+from collections.abc import Iterable
 
 
-def gradingStudents(grades):
-    # Write your code here
-    lista=[]
-    for i in grades:    
-        if int(i) < 38:
-            lista.append(int(i))
-        else:
+def round_grades(grades: Iterable[int]) -> list[int]:
+    """Round valid grades below the next multiple of five by one or two points.
 
-            redondeo = int(i) +2
-            if redondeo % 5 == 0:
-                lista.append(redondeo)
-            else:
-                lista.append(int(i))
+    Grades below 38 remain unchanged. Values must be integers from 0 to 100.
+    """
+    result = []
+    for grade in grades:
+        if isinstance(grade, bool) or not isinstance(grade, int) or not 0 <= grade <= 100:
+            raise ValueError("Grades must be integers from 0 to 100.")
+        difference = (5 - grade % 5) % 5
+        result.append(grade + difference if grade >= 38 and 0 < difference < 3 else grade)
+    return result
 
-    print( lista)
 
-if __name__ == '__main__':
-    #fptr = open(os.environ['OUTPUT_PATH'], 'w')
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("grades", nargs="+", type=int, help="grades from 0 to 100")
+    args = parser.parse_args()
+    try:
+        print(*round_grades(args.grades))
+    except ValueError as error:
+        parser.error(str(error))
 
-    grades_count = 10
 
-    grades = ['60','64','24','68','14','53','49','45','99','55','24']
-
-    # for _ in range(grades_count):
-    #     grades_item = int(input().strip())
-    #     grades.append(grades_item)
-
-    result = gradingStudents(grades)
-
-    #fptr.write('\n'.join(map(str, result)))
-    #fptr.write('\n')
-
-    #fptr.close()
+if __name__ == "__main__":
+    main()
